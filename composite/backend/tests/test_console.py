@@ -50,8 +50,8 @@ async def store():
 # ── scope catalogue ─────────────────────────────────────────────────────────
 
 def test_catalogue_url_from_the_search_url():
-    assert catalogue_url({"url": "https://partner-fr.trial.openg2p.org/dci/registry/sync/search"}) == \
-        "https://partner-fr.trial.openg2p.org/partner/data_scopes"
+    assert catalogue_url({"url": "https://fr-partner-api.trial.openg2p.org/dci/registry/sync/search"}) == \
+        "https://fr-partner-api.trial.openg2p.org/partner/data_scopes"
     assert catalogue_url({"url": FR_URL, "catalogue_url": "http://x/scopes"}) == "http://x/scopes"
 
 

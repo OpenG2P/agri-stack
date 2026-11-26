@@ -9,7 +9,7 @@ import httpx
 import pytest
 import yaml
 from conftest import (
-    AUDIT_URL, CROP_SEASONS, CSR_URL, FAN, FARMER_ID, FARMER_RECORD, FR_URL, PM_URL, SCOPES, PolicyStub, canonical,
+    AUDIT_URL, CROP_SEASONS, CSR_URL, LSR_URL, FAN, FARMER_ID, FARMER_RECORD, FR_URL, PM_URL, SCOPES, PolicyStub, canonical,
     dci_response, use_case_policy,
 )
 from jwt import PyJWS
@@ -22,6 +22,7 @@ from openg2p_agri_composite.core.policies import PartnerPolicyStore
 REGISTRIES = {
     "farmer-registry": {"url": FR_URL, "partner_id": "", "receiver_id": ""},
     "crop-sown-registry": {"url": CSR_URL, "partner_id": "", "receiver_id": ""},
+    "livestock-registry": {"url": LSR_URL, "partner_id": "", "receiver_id": ""},
 }
 
 
@@ -68,7 +69,7 @@ class Harness:
             policies=self.policies,
         )
 
-    def consent(self, subject=None, controllers=("farmer-registry", "crop-sown-registry"), key=None, **extra):
+    def consent(self, subject=None, controllers=("farmer-registry", "crop-sown-registry", "livestock-registry"), key=None, **extra):
         now = datetime.now(timezone.utc)
         claims = {
             "jti": str(uuid.uuid4()),
@@ -141,7 +142,8 @@ async def test_happy_path_by_fan(h):
     msg = body["message"]
     assert msg["use_case"] == "loan-profile@1"
     assert msg["subject"] == {"type": "FAYDA_FAN", "value": FAN}
-    assert msg["sources"] == {"farmer": {"status": "ok"}, "season_summaries": {"status": "ok"}, "crop_seasons": {"status": "ok"}}
+    assert msg["sources"] == {"farmer": {"status": "ok"}, "season_summaries": {"status": "ok"},
+                              "crop_seasons": {"status": "ok"}, "livestock": {"status": "ok"}}
     data = msg["data"]
     assert data["farmer"]["name"]["surname"] == "Bekele"
     assert data["farmer"]["sex"] == "female"
@@ -152,6 +154,13 @@ async def test_happy_path_by_fan(h):
     assert len(data["crops"]["seasons"]) == 2
     assert data["crops"]["total_area_sown_ha"] == 1.15
     assert data["crops"]["season_summaries"][0]["measures"]["area_sown_ha"] == 1.15
+    # The farmer's animals, from the Livestock Registry by the owner's farmer ID.
+    assert data["livestock"]["animal_count"] == 2
+    assert [a["animal"]["species"] for a in data["livestock"]["animals"]] == ["LSTK_SHEEP", "LSTK_SHEEP"]
+    [lsr] = h.registries.calls_to(LSR_URL)
+    crit = lsr["message"]["search_request"][0]["search_criteria"]
+    assert crit["reg_type"] == "Animal"
+    assert crit["query"]["value"]["expression"]["query"] == {"owner_farmer_id": {"$eq": FARMER_ID}}
     assert body["header"]["sender_id"] == "agri-composite" and body["header"]["receiver_id"] == "bank-a"
     assert body["header"]["meta"]["in_reply_to"] == env["header"]["message_id"]
     assert h.verify_composite_signature(body)
@@ -180,7 +189,7 @@ async def test_happy_path_by_fan(h):
         h.verify_composite_signature(call)
 
     kinds = [e["type"].rsplit(".", 1)[-1] for e in h.audit_events]
-    assert kinds.count("request") == 1 and kinds.count("source_call") == 3 and kinds.count("response") == 1
+    assert kinds.count("request") == 1 and kinds.count("source_call") == 4 and kinds.count("response") == 1
     blob = json.dumps(h.audit_events)
     assert FAN not in blob and FARMER_ID not in blob and "Bekele" not in blob  # no data in audit
 
@@ -359,7 +368,8 @@ async def test_consent_missing_a_required_scope_of_an_optional_source_skips_it(h
 
 async def test_optional_scopes_may_be_left_out(h):
     required = {"farmer-registry": ["farmer_identifiers", "personal_details", "land", "main_crops"],
-                "crop-sown-registry": ["farmer_reference", "crop_season", "measures"]}
+                "crop-sown-registry": ["farmer_reference", "crop_season", "measures"],
+                "livestock-registry": ["owner_reference", "animals"]}
     grants = [{"data_controller": c, "data_scopes": [f"{c}.{n}" for n in names]} for c, names in required.items()]
     status, body = await h.query(h.envelope(consent=h.consent(grants=grants)))
     assert status == 200, body

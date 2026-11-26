@@ -25,6 +25,7 @@ USE_CASES = os.path.abspath(os.path.join(HERE, "..", "..", "use-cases"))
 
 FR_URL = "http://fr.test/dci/registry/sync/search"
 CSR_URL = "http://csr.test/dci/registry/sync/search"
+LSR_URL = "http://lsr.test/dci/registry/sync/search"
 PM_URL = "http://pm.test"
 # What the loan-profile use case's sources name (required and optional), per registry:
 # the default test consent grants all of them.
@@ -32,6 +33,7 @@ SCOPES = {
     "farmer-registry": [f"farmer-registry.{n}" for n in (
         "farmer_identifiers", "personal_details", "land", "main_crops", "household_location", "land_location")],
     "crop-sown-registry": [f"crop-sown-registry.{n}" for n in ("farmer_reference", "crop_season", "measures", "location")],
+    "livestock-registry": [f"livestock-registry.{n}" for n in ("owner_reference", "animals")],
 }
 AUDIT_URL = "http://audit.test"
 
@@ -183,6 +185,18 @@ FARMER_RECORD = {
     "main_crops": ["CROP_BREAD_WHEAT", "CROP_TEFF"],
 }
 
+# The farmer's animals, as the Livestock Registry's DCI output carries them.
+ANIMALS = [
+    {"@type": "spdci-extensions-agri:Animal",
+     "animal": {"animal_id": "9000000701", "species": "LSTK_SHEEP", "breed": "BREED_LOCAL", "sex": "LSEX_FEMALE",
+                "date_of_birth": "2019-05-02"},
+     "owner_reference": {"farmer_id": FARMER_ID, "national_id": FAN}},
+    {"@type": "spdci-extensions-agri:Animal",
+     "animal": {"animal_id": "9000000702", "species": "LSTK_SHEEP", "breed": "BREED_LOCAL", "sex": "LSEX_MALE",
+                "date_of_birth": "2025-10-12"},
+     "owner_reference": {"farmer_id": FARMER_ID, "national_id": FAN}},
+]
+
 CROP_SEASONS = [
     {"@type": "spdci-extensions-agri:CropSeason", "farmer_reference": {"farmer_id": FARMER_ID},
      "crop_season": {"crop": "CROP_BREAD_WHEAT", "crop_year": 2019, "season": "SEASON_MEHER", "plot_id": "P1"},
@@ -246,6 +260,8 @@ class RegistryStub:
             if crit["reg_record_type"].endswith("ActivityAggregate"):
                 return httpx.Response(200, json=dci_response(body, SEASON_SUMMARY))
             return httpx.Response(200, json=dci_response(body, CROP_SEASONS))
+        if url == LSR_URL:
+            return httpx.Response(200, json=dci_response(body, ANIMALS))
         return httpx.Response(404)
 
     def calls_to(self, url):

@@ -40,7 +40,7 @@ async def test_templates_for_a_granted_partner(client, h):
     assert t["title"] == compiled.spec.title and t["description"] == compiled.spec.description
     # every registry the use case reads; required / optional scopes as the use case declares them
     assert t["scopes"] == {c: compiled.spec.consent_scopes().get(c, {"required": [], "optional": []})
-                           for c in ("crop-sown-registry", "farmer-registry")}
+                           for c in ("crop-sown-registry", "farmer-registry", "livestock-registry")}
     assert t["scopes"]["farmer-registry"]["required"]
     # limits from bank-a's use-case policy (no signing algorithms, no purposes)
     assert t["limits"] == {"allowed_subject_id_types": ["FAYDA_FAN"], "max_validity_duration": "P1Y",

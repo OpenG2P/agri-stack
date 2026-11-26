@@ -40,7 +40,7 @@ def test_reference_config_loads():
     assert c.composite_url == "https://agri-composite.agrix.openg2p.org"
     assert c.exchange.pm_staff == "https://pm-staff-portal.agrix.openg2p.org"
     assert c.exchange.token_url == "https://keycloak.agrix.openg2p.org/realms/staff/protocol/openid-connect/token"
-    assert sorted(c.registries) == ["crop-sown-registry", "farmer-registry"]
+    assert sorted(c.registries) == ["crop-sown-registry", "farmer-registry", "livestock-registry"]
     assert c.registries["farmer-registry"].pm_partner == "https://partner-management-partner-api.trial.openg2p.org"
     assert c.registries["farmer-registry"].client_secret.namespace == "trial"
 

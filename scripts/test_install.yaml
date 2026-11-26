@@ -1,6 +1,6 @@
 # Configuration of scripts/test_install.py for the reference install: the Exchange in
-# namespace agrix, the Farmer Registry in trial and the Crop Sown Registry in dept1, all
-# under openg2p.org. Copy this file for another install and change what differs.
+# namespace agrix, the Farmer Registry in trial, and the Crop Sown and Livestock Registries in
+# dept1, all under openg2p.org. Copy this file for another install and change what differs.
 #
 # Every hostname defaults from `domain` (<service>.<domain>, as the charts name them);
 # set a URL only when yours differs. Credentials are read with kubectl from the Secret
@@ -50,6 +50,9 @@ registries:
     namespace: trial
     domain: trial.openg2p.org
   - controller: crop-sown-registry
+    namespace: dept1
+    domain: dept1.openg2p.org
+  - controller: livestock-registry
     namespace: dept1
     domain: dept1.openg2p.org
 

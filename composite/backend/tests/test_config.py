@@ -13,7 +13,7 @@ from openg2p_agri_composite.core.loader import (
     topo_levels,
 )
 
-CONTROLLERS = ["farmer-registry", "crop-sown-registry"]
+CONTROLLERS = ["farmer-registry", "crop-sown-registry", "livestock-registry"]
 
 
 def sample():
@@ -28,12 +28,12 @@ def compile_raw(raw, controllers=CONTROLLERS, path="/tmp/x.yaml"):
 def test_sample_loads_and_describes():
     c = compile_raw(sample())
     assert c.ref == "loan-profile@1"
-    assert c.levels == [["farmer"], ["season_summaries", "crop_seasons"]]
+    assert c.levels == [["farmer"], ["season_summaries", "crop_seasons", "livestock"]]
     d = c.describe()
     assert d["input"]["subject"]["id_types"] == ["FAYDA_FAN", "FARMER_ID"]
     assert d["input"]["parameters"]["season"]["enum"] == ["SEASON_MEHER", "SEASON_BELG", "SEASON_IRRIGATION"]
     assert "land.total_size" in d["output_fields"] and "farmer.name" in d["output_fields"]
-    assert d["consent_grants_needed"] == ["crop-sown-registry", "farmer-registry"]
+    assert d["consent_grants_needed"] == ["crop-sown-registry", "farmer-registry", "livestock-registry"]
 
 
 @pytest.mark.parametrize(
@@ -45,7 +45,7 @@ def test_sample_loads_and_describes():
         (lambda r: r["input"].update(batch={"max_subjects": 5}), "max_subjects"),
         (lambda r: r["sources"][1].update(depends_on=["nobody"]), "unknown source 'nobody'"),
         (lambda r: r["sources"][1].update(requirement="sometimes"), "requirement"),
-        (lambda r: r["sources"][0].update(controller="livestock-registry", scopes=[], optional_scopes=[]),
+        (lambda r: r["sources"][0].update(controller="animal-registry", scopes=[], optional_scopes=[]),
          "no registry endpoint configured"),
         (lambda r: r["sources"][0].update(scopes=["crop-sown-registry.measures"]),
          "are not scopes of its registry 'farmer-registry'"),

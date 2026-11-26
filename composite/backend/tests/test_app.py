@@ -85,6 +85,7 @@ def test_app_end_to_end(tmp_path, composite_p12):
         "AGRI_COMPOSITE_REGISTRIES": json.dumps({
             "farmer-registry": {"url": "http://fr.test/dci/registry/sync/search"},
             "crop-sown-registry": {"url": "http://csr.test/dci/registry/sync/search"},
+            "livestock-registry": {"url": "http://lsr.test/dci/registry/sync/search"},
         }),
     }
     proc = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120, cwd=tmp_path)

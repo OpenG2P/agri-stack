@@ -60,6 +60,12 @@ questions:
   required: true
   label: Crop Sown Registry Search URL
   group: Integration
+- variable: composite.registries.livestock-registry.url
+  description: Livestock Registry partner API DCI sync search URL (full URL; the registry may be in another department or cluster). Optional; empty, the loan profile comes without the farmer's animals
+  type: string
+  required: false
+  label: Livestock Registry Search URL
+  group: Integration
 
 # ------------------------ Agri Stack exchange ------------------------
 - variable: composite.consent.mode

@@ -133,7 +133,7 @@ async def test_authenticated_queries_are_recorded_unsigned_ones_are_not(h, store
     assert total == 1
     row = items[0]
     assert row["partner_id"] == "bank-a" and row["outcome"] == "success" and row["use_case"] == "loan-profile@1"
-    assert set(row["sources"]) == {"farmer", "season_summaries", "crop_seasons"}
+    assert set(row["sources"]) == {"farmer", "season_summaries", "crop_seasons", "livestock"}
 
 
 async def test_failures_after_authentication_are_recorded(h, store):
@@ -205,7 +205,7 @@ async def test_admin_overview_and_use_cases(admin, h, store):
     o = await admin.overview()
     assert o["consent_mode"] == "passthrough" and o["exchange_cm_url"] == ""
     assert o["signing_kid"] == "composite-test" and o["activity_recording"] is True
-    assert o["use_cases"] == {"published": 1, "errors": 0} and o["registries"] == 2 and o["partners"] == 1
+    assert o["use_cases"] == {"published": 1, "errors": 0} and o["registries"] == 3 and o["partners"] == 1
     assert o["activity_24h"] == {"calls": 1, "failed": 0}
 
     lst = await admin.list_use_cases()

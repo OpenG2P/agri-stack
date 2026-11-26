@@ -18,7 +18,7 @@ from openg2p_agri_composite.core.templates import TemplateRenderError, compile_t
 @pytest.fixture(scope="module")
 def loan():
     with open(os.path.join(USE_CASES, "loan-profile.yaml")) as fh:
-        return compile_use_case(yaml.safe_load(fh), "/tmp/l.yaml", ["farmer-registry", "crop-sown-registry"])
+        return compile_use_case(yaml.safe_load(fh), "/tmp/l.yaml", ["farmer-registry", "crop-sown-registry", "livestock-registry"])
 
 
 def ctx(subject, params=None, farmer_records=None):

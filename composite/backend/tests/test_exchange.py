@@ -10,7 +10,8 @@ from test_engine import Harness
 
 CM_URL = "http://exchange-cm.test"
 VALIDATE_URL = f"{CM_URL}/consent/v1/validate"
-RECEIPTS = {"farmer-registry": "fr.receipt.jws", "crop-sown-registry": "csr.receipt.jws"}
+RECEIPTS = {"farmer-registry": "fr.receipt.jws", "crop-sown-registry": "csr.receipt.jws",
+            "livestock-registry": "lsr.receipt.jws"}
 
 
 class ExchangeCm:
@@ -56,7 +57,7 @@ async def test_exchange_is_default_and_passthrough_never_calls_cm(x):
     status, body = await x.query(env)
     assert status == 200, body
     assert x.cm.calls == []
-    assert len(x.registries.calls) == 3
+    assert len(x.registries.calls) == 4
     assert all(authorize(c)["consent_jws"] == env["message"]["consent_jws"] for _u, c in x.registries.calls)
 
 
@@ -65,7 +66,8 @@ async def test_exchange_sends_each_registry_its_receipt(x):
     status, body = await x.query(env)
     assert status == 200, body
     assert body["message"]["sources"] == {
-        "farmer": {"status": "ok"}, "season_summaries": {"status": "ok"}, "crop_seasons": {"status": "ok"}}
+        "farmer": {"status": "ok"}, "season_summaries": {"status": "ok"}, "crop_seasons": {"status": "ok"},
+        "livestock": {"status": "ok"}}
     assert len(x.cm.calls) == 1
     url, req = x.cm.calls[0]
     assert url == VALIDATE_URL

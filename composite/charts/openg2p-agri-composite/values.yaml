@@ -136,6 +136,9 @@ composite:
     crop-sown-registry:
       url: ""
       partnerId: ""
+    livestock-registry:
+      url: ""
+      partnerId: ""
 
   # ── Consent mode ─────────────────────────────────────────────────────────
   # exchange (default; Agri Stack exchange install): the composite first
@@ -178,6 +181,8 @@ composite:
       # Sample use case: a farmer's profile for a loan decision.
       #
       # Farmer Registry: who the farmer is, their land and declared main crops.
+      # Livestock Registry: the farmer's animals (species, breed, sex, birth date),
+      # found by the owner's farmer ID like the crop sources; optional.
       # Crop Sown Registry: what they sowed — crop seasons (one per plot and crop) and
       # season summaries — filtered on crop_year / season when given.
       #
@@ -200,12 +205,13 @@ composite:
       # Management (use_case: loan-profile@1; one policy per use case).
 
       use_case: loan-profile
-      version: 1.0.0
+      version: 1.1.0
       status: published
       title: Farmer loan profile
       description: >-
         Identity, location, land and declared crops from the Farmer Registry, and crop
-        seasons and season summaries from the Crop Sown Registry, for a loan decision.
+        seasons and season summaries from the Crop Sown Registry, and the farmer's
+        animals from the Livestock Registry, for a loan decision.
         Pass crop_year and season to get one season (the total area sown is then that
         season's); without them, all of the farmer's seasons come back, newest first.
 
@@ -309,6 +315,34 @@ composite:
           timeout_ms: 10000
           retries: 0
 
+        - id: livestock
+          controller: livestock-registry
+          requirement: optional
+          depends_on: [farmer]
+          # A few of each animal's fields, for demonstration: the Livestock Registry
+          # knows an animal's owner by Farmer ID, read from the farmer source (or the
+          # subject itself when the partner sends a FARMER_ID).
+          scopes: [livestock-registry.owner_reference, livestock-registry.animals]
+          dci:
+            reg_type: Animal
+            reg_record_type: spdci-extensions-agri:Animal
+            query_template: |
+              {%- set ns = namespace(fid=none) -%}
+              {%- if subject.type == 'FARMER_ID' -%}{%- set ns.fid = subject.value -%}{%- endif -%}
+              {%- for rec in sources.farmer.records -%}
+                {%- for ident in rec.farmer_personal_details.member_identifier or [] -%}
+                  {%- if ns.fid is none and ident.identifier_type == 'FARMER_ID' and ident.identifier_value -%}
+                    {%- set ns.fid = ident.identifier_value -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endfor -%}
+              {"query_type": "expression",
+               "query": {"type": "expression",
+                         "value": {"expression": {"query": {"owner_farmer_id": {"$eq": {{ ns.fid | tojson }} } } } } },
+               "pagination": {"page_size": 50, "page_number": 1} }
+          timeout_ms: 10000
+          retries: 0
+
       response:
         # JSONPath over {subject, parameters, sources: {<id>: {status, records: [...]}}}.
         mapping:
@@ -321,12 +355,14 @@ composite:
           land.parcels:       "$.sources.farmer.records[0].farm_details"
           crops.seasons:      "$.sources.crop_seasons.records"
           crops.season_summaries: "$.sources.season_summaries.records"
+          livestock.animals:  "$.sources.livestock.records"
         # Functions: sum, count, min, max, first, round. The output so far is at $.data.
         derived:
           land.parcel_count: "count($.sources.farmer.records[0].farm_details)"
           # Sum of each parcel's land_size, in the parcels' unit (farm_details[].measurement).
           land.total_size:   "round(sum($.sources.farmer.records[0].farm_details[*].land_size), 4)"
           crops.total_area_sown_ha: "round(sum($.sources.crop_seasons.records[*].measures.area_sown_ha), 4)"
+          livestock.animal_count: "count($.sources.livestock.records)"
         source_status: true
 
       execution:

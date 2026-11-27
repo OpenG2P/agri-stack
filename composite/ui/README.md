@@ -23,7 +23,7 @@ the same shell as the OpenG2P Master Data UI (branding, layout, IAM login and pe
 
 ## Backend it needs
 
-The composite API (`agri-composite-api`) with its admin endpoints and IAM session auth enabled:
+The composite API (`composite-api` for the release `composite`) with its admin endpoints and IAM session auth enabled:
 
 | Page | Endpoint |
 | --- | --- |
@@ -42,7 +42,7 @@ All variables are read at request time (pod env), so one image serves every envi
 
 | Variable | Description | Example |
 | --- | --- | --- |
-| `BACKEND_URL` | Composite API base URL | `http://agri-composite-api` |
+| `BACKEND_URL` | Composite API base URL | `http://composite-api` |
 | `IAM_URL` | OpenG2P IAM staff portal API base URL | `https://iam.example.org` |
 | `LOGIN_PROVIDER_ID` | IAM login provider ID | `1` |
 | `APPLICATION_MNEMONIC` | IAM application whose permissions are read (default `agri-composite`) | `agri-composite` |

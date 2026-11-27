@@ -40,7 +40,7 @@
 # USAGE:
 #   ./uninstall-agri-composite.sh \
 #       --namespace <ns> \
-#       [--release <name>]            (default: agri-composite)
+#       [--release <name>]            (default: composite)
 #       [--console-db <name>]         (default: agri_composite)
 #       [--console-db-user <name>]    (default: agri_composite_user)
 #       [--console-mnemonic <name>]   (default: agri-composite; IAM application / Keycloak client)
@@ -62,7 +62,7 @@
 
 set -euo pipefail
 
-RELEASE="agri-composite"
+RELEASE="composite"
 NAMESPACE=""
 CONSOLE_DB="agri_composite"
 CONSOLE_DB_USER="agri_composite_user"

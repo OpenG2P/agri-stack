@@ -43,6 +43,13 @@ composite:
     targetMemoryUtilizationPercentage: null
   updateStrategy:
     type: RollingUpdate
+  # PodDisruptionBudget: keeps this many API pods up while nodes are drained
+  # (upgrades, maintenance). Off by default, as is more than one replica; for
+  # production turn it on together with at least two replicas (replicaCount, or
+  # autoscaling.minReplicas), or a single pod could never be evicted.
+  podDisruptionBudget:
+    enabled: false
+    minAvailable: 1
   serviceAccount:
     create: false
     name: ""
@@ -96,6 +103,10 @@ composite:
       # Exchange Consent Manager) is never routed here: that path answers 404 on this host.
       prefix: /
       rewriteUri: ""
+      # The console's admin API (/composite/v1/admin) on this public host. Off: it answers
+      # 404 here; the console reads it in-cluster (BACKEND_URL). On only if a staff tool
+      # outside the cluster needs it (it still requires a staff token).
+      publicAdminApi: false
     gateway:
       enabled: false
 
@@ -409,6 +420,17 @@ composite:
     AGRI_COMPOSITE_CONSENT_EXCHANGE_CM_TIMEOUT_SECONDS: '{{ .Values.consent.exchangeCmTimeoutSeconds | default 5 }}'
     # Partner request freshness window (header.message_ts), seconds.
     AGRI_COMPOSITE_REQUEST_MAX_SKEW_SECONDS: "300"
+    # Senders not seen recently: each costs a Partner Management key lookup before
+    # its signature can be checked; at most this many per second per worker (burst
+    # below), then 429. Partners whose signature verified recently are not limited.
+    # 0 turns the limit off.
+    AGRI_COMPOSITE_UNKNOWN_SENDER_LOOKUPS_PER_SECOND: "5"
+    AGRI_COMPOSITE_UNKNOWN_SENDER_LOOKUP_BURST: "20"
+    # Circuit breaker per registry: after this many calls in a row fail (network
+    # error, timeout, 5xx, 408, 429), the registry's sources answer "unavailable"
+    # at once for the open time, then one call is tried. Per worker. 0 turns it off.
+    AGRI_COMPOSITE_CIRCUIT_BREAKER_FAILURES: "5"
+    AGRI_COMPOSITE_CIRCUIT_BREAKER_OPEN_SECONDS: "30"
     # Outbound connection pool per worker.
     AGRI_COMPOSITE_HTTP_MAX_CONNECTIONS: "200"
     AGRI_COMPOSITE_HTTP_MAX_KEEPALIVE_CONNECTIONS: "50"

@@ -113,6 +113,22 @@ login with the `composite:view` permission; present only when the console is on.
     # Partner request freshness (header.message_ts within now ± this). 0 disables.
     request_max_skew_seconds: int = 300
 
+    # ── Senders not seen recently (core.senders) ──────────────────────────────
+    # Each costs a Partner Management key lookup before its signature can be checked:
+    # at most this many per second per worker (bursts up to the burst), beyond it 429.
+    # Senders whose signature verified recently (up to known_senders_max) are not limited.
+    # 0 turns the limit off.
+    unknown_sender_lookups_per_second: float = 5.0
+    unknown_sender_lookup_burst: int = 20
+    known_senders_max: int = 10000
+
+    # ── Circuit breaker per registry (core.breaker) ───────────────────────────
+    # After this many calls in a row to one registry fail (network error, timeout,
+    # 5xx, 408, 429), its sources answer "unavailable" without a call for
+    # circuit_breaker_open_seconds, then one call is tried. Per worker. 0 turns it off.
+    circuit_breaker_failures: int = 5
+    circuit_breaker_open_seconds: float = 30.0
+
     # ── Rate limit (use case limits.rate_per_partner) ─────────────────────────
     # Redis URL for buckets shared by every pod and worker; empty → per worker
     # process. While Redis is unreachable each worker counts on its own (a warning

@@ -95,11 +95,21 @@ def key_thumbprint(key) -> str:
 
 
 class CompositeCrypto:
-    def __init__(self, helper, can_sign: bool, jwks: Optional[Dict[str, Any]] = None):
+    def __init__(self, helper, can_sign: bool, jwks: Optional[Dict[str, Any]] = None, key_store=None):
         self.helper = helper
         self.can_sign = can_sign
         # The composite's public key(s) as a JWKS; empty when it cannot sign.
         self.jwks = jwks or {"keys": []}
+        # The partner key cache (PartnerMgmtKeyStore), to drop a sender's entry.
+        self.key_store = key_store
+
+    def forget_partner(self, sender_id: str) -> None:
+        """Drop the sender's cached keys (or cached "no keys"); the next call fetches again."""
+        if self.key_store is not None:
+            try:
+                self.key_store.invalidate(partner_reference_id(sender_id))
+            except Exception:
+                _logger.warning("Cannot drop the cached keys of sender '%s'", sender_id, exc_info=True)
 
     async def sign_detached(self, payload: Dict[str, Any]) -> str:
         return await self.helper.create_jwt_token(payload=payload, include_payload=False)
@@ -196,7 +206,7 @@ def build_composite_crypto(
             jwks = {"keys": [public_jwk(key, kid, alg)]}
         except Exception:
             _logger.exception("Cannot render the composite's public key as a JWK")
-    return CompositeCrypto(helper, can_sign, jwks)
+    return CompositeCrypto(helper, can_sign, jwks, key_store=store)
 
 
 def _p12_cert(path: str, password: str):

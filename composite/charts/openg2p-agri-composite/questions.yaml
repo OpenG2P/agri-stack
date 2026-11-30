@@ -247,6 +247,12 @@ questions:
   default: 2
   label: Workers per Pod
   group: Scaling
+- variable: composite.podDisruptionBudget.enabled
+  description: "Keep at least one API pod running while nodes are drained (upgrades, maintenance). Needs at least two API pods: Replica Count, or Min Replicas with autoscaling. Off by default; on for production."
+  type: boolean
+  default: false
+  label: Pod Disruption Budget
+  group: Scaling
 
 # ---------------------------- Rate limits ---------------------------
 - variable: edgeRateLimit.enabled

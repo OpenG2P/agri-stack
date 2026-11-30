@@ -408,8 +408,11 @@ QUERY_RESPONSES: Dict[int | str, Dict[str, Any]] = {
         {"unknown_use_case": error_example("unknown_use_case", "no published use case 'loan-profile@2'")},
     ),
     429: _error_response(
-        "`rate_limited`: the partner went over the use case's rate.",
-        {"rate_limited": error_example("rate_limited", "more than 60/min for loan-profile@1")},
+        "`rate_limited`: the partner went over the use case's rate. `sender_lookup_throttled`: too many "
+        "requests from partner IDs not seen recently (a flood of unknown senders); try again in a few seconds.",
+        {"rate_limited": error_example("rate_limited", "more than 60/min for loan-profile@1"),
+         "sender_lookup_throttled": error_example(
+             "sender_lookup_throttled", "too many requests from senders not seen recently; try again in a few seconds")},
     ),
     500: _error_response(
         "`signing_unavailable`: the Composite cannot sign; the envelope then has an empty signature.",

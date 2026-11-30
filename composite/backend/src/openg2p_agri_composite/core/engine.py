@@ -23,6 +23,7 @@ import httpx
 
 from . import dci
 from .audit import AuditEmitter
+from .breaker import CircuitBreaker
 from .consent import (
     ConsentError,
     check_consent,
@@ -38,6 +39,7 @@ from .loader import CompiledUseCase, UseCaseRegistry
 from .models import ParameterError, coerce_parameter
 from .policies import PartnerPolicyStore, PolicyUnavailable, policy_limits
 from .ratelimit import RateLimiter
+from .senders import SenderGuard
 from .templates import TemplateRenderError, render_query
 
 _logger = logging.getLogger("agri_composite.engine")
@@ -95,6 +97,8 @@ class CompositeEngine:
         limiter: Optional[RateLimiter] = None,
         activity=None,
         policies: Optional[PartnerPolicyStore] = None,
+        senders: Optional[SenderGuard] = None,
+        breaker: Optional[CircuitBreaker] = None,
     ):
         self.settings = settings
         self.registry = registry
@@ -106,6 +110,11 @@ class CompositeEngine:
         self.activity = activity
         # Partner use-case grants (PM policies); None → every call is refused (fail closed).
         self.policies = policies
+        # Bounds the PM key lookups unauthenticated callers can cause (core.senders); the
+        # default checks the sender ID's format only (no lookup limit).
+        self.senders = senders or SenderGuard(lookups_per_second=0)
+        # Fails fast for a registry that keeps failing (core.breaker); the default is off.
+        self.breaker = breaker or CircuitBreaker(failures=0)
 
     # ── partner-facing entry point ───────────────────────────────────────────
 
@@ -221,6 +230,9 @@ class CompositeEngine:
         sender = header.get("sender_id")
         if not sender or not isinstance(sender, str):
             raise QueryError(400, "invalid_envelope", "header.sender_id is required")
+        if not self.senders.valid_format(sender):
+            raise QueryError(400, "invalid_envelope", "header.sender_id is not a partner ID (at most 255 characters, "
+                                                      "no spaces, '/', '?', '#' or '%')")
         receiver = header.get("receiver_id")
         if receiver and receiver != self.settings.composite_partner_id:
             raise QueryError(400, "wrong_receiver", f"header.receiver_id must be '{self.settings.composite_partner_id}'")
@@ -234,9 +246,18 @@ class CompositeEngine:
             raise QueryError(404, "unknown_use_case", f"no published use case '{use_case_ref}'")
         found["compiled"] = compiled
 
+        # A sender not seen recently costs a Partner Management key lookup: bounded per worker.
+        cold = not self.senders.is_known(sender)
+        if cold and not self.senders.take_cold_lookup():
+            raise QueryError(429, "sender_lookup_throttled",
+                             "too many requests from senders not seen recently; try again in a few seconds")
         # Fail closed: no key, unknown partner or a bad signature all reject.
         if not await self.crypto.verify_detached(signature, {"header": header, "message": message}, sender):
+            if cold:
+                # Drop what the failed lookup cached, so made-up sender IDs do not accumulate.
+                self.crypto.forget_partner(sender)
             raise QueryError(401, "signature_invalid", "the request signature does not verify against the sender's Partner Management key")
+        self.senders.remember(sender)
         found["authenticated"] = True
 
         found["policy"] = await self._check_grant(sender, compiled)
@@ -630,6 +651,11 @@ class CompositeEngine:
             # never send a query without its subject (a registry could read it as "anyone").
             return SourceResult(dci.ERROR, detail="not called: the query has no subject_id (the record it is "
                                                   "read from does not carry it)")
+        wait = self.breaker.before_call(src.controller)
+        if wait is not None:
+            # The registry's last calls failed (circuit open): answer at once instead of waiting.
+            return SourceResult(dci.UNAVAILABLE, detail=f"registry unavailable (its recent calls failed); "
+                                                        f"not called, next try in {wait}s")
         envelope = dci.build_search(
             request_id=request_id,
             source_id=src.id,
@@ -663,9 +689,11 @@ class CompositeEngine:
                 await asyncio.sleep(min(0.1 * attempts, 0.5))
 
         if response is None:
+            self.breaker.record(src.controller, answered=False)
             kind = "timed out" if isinstance(last_error, httpx.TimeoutException) else "unreachable"
             return SourceResult(dci.UNAVAILABLE, detail=f"registry {kind}", attempts=attempts, called=True)
         http_status = dci.classify_http(response.status_code)
+        self.breaker.record(src.controller, answered=not (http_status and http_status[0] == dci.UNAVAILABLE))
         if http_status:
             return SourceResult(http_status[0], detail=http_status[1], attempts=attempts, called=True)
         try:

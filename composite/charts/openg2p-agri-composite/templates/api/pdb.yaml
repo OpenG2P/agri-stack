@@ -1,0 +1,23 @@
+{{- if .Values.composite.enabled }}
+{{- $values := .Values.composite -}}
+{{- $context := dict "Values" (merge (deepCopy $values) (dict "global" .Values.global)) "Chart" .Chart "Release" .Release "Files" .Files "Capabilities" .Capabilities -}}
+{{- with $context -}}
+{{- $pdb := .Values.podDisruptionBudget | default dict }}
+{{- if $pdb.enabled }}
+{{- $replicas := ternary (.Values.autoscaling.minReplicas | int) (.Values.replicaCount | int) (.Values.autoscaling.enabled | default false) }}
+{{- if le $replicas ($pdb.minAvailable | int) }}
+{{- fail (printf "composite.podDisruptionBudget.minAvailable (%d) needs more API replicas than that (now %d: replicaCount, or autoscaling.minReplicas), or no pod could ever be evicted" ($pdb.minAvailable | int) $replicas) }}
+{{- end }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "common.names.fullname" . }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
+spec:
+  minAvailable: {{ $pdb.minAvailable }}
+  selector:
+    matchLabels: {{- include "common.labels.matchLabels" (dict "customLabels" .Values.podLabels "context" $) | nindent 6 }}
+      app.kubernetes.io/component: agri-composite-{{ .Values.nameOverride }}
+{{- end }}
+{{- end }}
+{{- end }}

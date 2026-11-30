@@ -10,12 +10,14 @@ from openg2p_fastapi_common.service import BaseService
 from ..config import Settings
 from ..core.activity import ActivityStore
 from ..core.audit import AuditEmitter
+from ..core.breaker import CircuitBreaker
 from ..core.catalogue import ScopeCatalogue
 from ..core.crypto import build_composite_crypto
 from ..core.engine import CompositeEngine, EngineSettings
 from ..core.loader import UseCaseRegistry
 from ..core.policies import PartnerPolicyStore
 from ..core.ratelimit import RateLimiter
+from ..core.senders import SenderGuard
 
 _config = Settings.get_config()
 _logger = logging.getLogger(_config.logging_default_logger_name)
@@ -114,6 +116,15 @@ class CompositeService(BaseService):
             limiter=self.limiter,
             activity=self.activity,
             policies=self.policies,
+            senders=SenderGuard(
+                lookups_per_second=_config.unknown_sender_lookups_per_second,
+                burst=_config.unknown_sender_lookup_burst,
+                max_known=_config.known_senders_max,
+            ),
+            breaker=CircuitBreaker(
+                failures=_config.circuit_breaker_failures,
+                open_seconds=_config.circuit_breaker_open_seconds,
+            ),
         )
 
     def http_client(self) -> httpx.AsyncClient:

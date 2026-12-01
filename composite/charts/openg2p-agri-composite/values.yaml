@@ -219,12 +219,12 @@ composite:
       version: 1.1.0
       status: published
       title: Farmer loan profile
+      # Shown to partner staff and the farmer as the consent template's description:
+      # plain language, no API details (those go with the parameters).
       description: >-
-        Identity, location, land and declared crops from the Farmer Registry, and crop
-        seasons and season summaries from the Crop Sown Registry, and the farmer's
-        animals from the Livestock Registry, for a loan decision.
-        Pass crop_year and season to get one season (the total area sown is then that
-        season's); without them, all of the farmer's seasons come back, newest first.
+        The farmer's details for a loan decision: who they are and where they live,
+        their land and main crops (Farmer Registry), the crops they sowed each season
+        (Crop Sown Registry) and their animals (Livestock Registry).
 
       policy: credit-assessment
       purpose: credit-assessment
@@ -237,12 +237,15 @@ composite:
         parameters:
           crop_year:
             type: integer
-            description: Crop year, e.g. 2019 (Ethiopian calendar year the season belongs to)
+            description: >-
+              Crop year, e.g. 2019 (Ethiopian calendar year the season belongs to). With
+              season: that season only (the total area sown is then that season's).
+              Without them: all the farmer's seasons, newest first.
             min: 1990
             max: 2100
           season:
             type: string
-            description: Season code
+            description: Season code, given with crop_year
             enum: [SEASON_MEHER, SEASON_BELG, SEASON_IRRIGATION]
         batch: { max_subjects: 1 }
 

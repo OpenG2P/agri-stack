@@ -38,7 +38,7 @@ def test_reference_config_loads():
     c = t.Config(os.path.join(t.HERE, "test_install.yaml"))
     assert c.exchange.namespace == "agrix"
     assert c.composite_url == "https://agri-composite.agrix.openg2p.org"
-    assert c.exchange.pm_staff == "https://pm-staff-portal.agrix.openg2p.org"
+    assert c.exchange.pm_staff == "https://partner-management-staff-api.agrix.openg2p.org"
     assert c.exchange.token_url == "https://keycloak.agrix.openg2p.org/realms/staff/protocol/openid-connect/token"
     assert sorted(c.registries) == ["crop-sown-registry", "farmer-registry", "livestock-registry"]
     assert c.registries["farmer-registry"].pm_partner == "https://partner-management-partner-api.trial.openg2p.org"
@@ -69,7 +69,7 @@ test:
     assert c.exchange.pm_staff == "https://pm.example.org/api"
     assert c.exchange.token_url == "https://login.example.org/token"
     assert c.exchange.client_id == "pm-admin" and c.exchange.client_secret.name == "pm-admin-secret"
-    assert c.registries["livestock"].pm_staff == "https://pm-staff-portal.vet.example.org"
+    assert c.registries["livestock"].pm_staff == "https://partner-management-staff-api.vet.example.org"
     assert c.partner == "coop-1" and c.subject == {"type": "FARMER_ID", "value": "F-1"} and c.consent == "id:abc"
 
 

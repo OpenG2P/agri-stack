@@ -18,7 +18,7 @@ exchange:
     url: ""                 # default https://agri-composite.<domain>
     partner_id: agri-composite   # the Composite's partner ID (PM: PARTNER_AGRI_COMPOSITE)
   partner_management:
-    staff_api_url: ""       # default https://pm-staff-portal.<domain>
+    staff_api_url: ""       # default https://partner-management-staff-api.<domain>
     partner_api_url: ""     # default https://partner-management-partner-api.<domain>
     portal_url: ""          # default https://partner-management.<domain> (shown in messages)
     token_url: ""           # default https://keycloak.<domain>/realms/staff/protocol/openid-connect/token

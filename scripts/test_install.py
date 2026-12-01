@@ -157,7 +157,7 @@ class Site:
                 raise InstallTestError(f"{label}: no domain, and no URL for {host}")
             return value.rstrip("/")
 
-        self.pm_staff = url(pm.get("staff_api_url"), "pm-staff-portal")
+        self.pm_staff = url(pm.get("staff_api_url"), "partner-management-staff-api")
         self.pm_partner = url(pm.get("partner_api_url"), "partner-management-partner-api")
         self.pm_portal = url(pm.get("portal_url"), "partner-management")
         self.token_url = url(pm.get("token_url"), "keycloak") + (

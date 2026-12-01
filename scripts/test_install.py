@@ -22,7 +22,7 @@ Steps
   3. Partner key the test partner's signing key (EC P-256), kept in the state directory.
   4. Partner     the partner onboarded in the Exchange's PM with its policy for the use
                  case (raised, then approved by the test or by an administrator).
-  5. Portal user optional: a partner portal user for the partner (Keycloak realm
+  5. Portal user optional: a Partner Consent Portal user for the partner (Keycloak realm
                  `partner`), its password kept in a Kubernetes Secret.
   6. Query       a consent (signed by the partner, or one the Exchange CM holds), the
                  signed query to the Composite, and the response signature checked
@@ -745,7 +745,7 @@ class Run:
         username = f"{self.c.partner}-operator"
         secret_name = f"partner-user-{username}"
         ns = self.c.exchange.namespace
-        step(f"5. Partner portal user {username} (realm {p['realm']})")
+        step(f"5. Partner Consent Portal user {username} (realm {p['realm']})")
         if self.dry:
             info("(dry run: not created)")
             return

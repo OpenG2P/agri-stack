@@ -69,7 +69,7 @@ def policy_limits(policy: Dict[str, Any], *, signing_algs: bool = True) -> Dict[
     """The limits of a use-case policy, as the Consent Manager takes them (validate ``limits``,
     consent templates): an empty list or no duration is no limit and is left out;
     ``allow_partner_consents`` and ``allow_assisted_confirmation`` (the partner may collect consents
-    by assisted confirmation: national-ID login and one "I agree" in the CM partner portal, no signed
+    by assisted confirmation: national-ID login and one "I agree" in the Partner Consent Portal, no signed
     form, no approver) are always given (absent means false to the CM).
     The policy's purposes are not limits: granting a use case grants its purpose."""
     limits: Dict[str, Any] = {}

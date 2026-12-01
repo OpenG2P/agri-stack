@@ -1,6 +1,6 @@
 """Consent templates: each published use case granted to a partner, for the Consent Manager.
 
-Internal (in-cluster, no auth), read by the Exchange Consent Manager's partner portal and
+Internal (in-cluster, no auth), read by the Exchange Consent Manager's Partner Consent Portal and
 assisted entry, which offer these templates instead of knowing use cases. The chart keeps
 ``/composite/v1/internal`` off the public host (the API VirtualService answers 404 there),
 and a request that came through the public gateway (``x-forwarded-host`` set by its

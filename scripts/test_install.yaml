@@ -27,7 +27,7 @@ exchange:
       secret: commons-services-staff-portal
       key: client_secret
       env: ""               # e.g. EXCHANGE_PM_CLIENT_SECRET
-  # A partner portal user for the test partner (<partner>-operator), its password kept
+  # A Partner Consent Portal user for the test partner (<partner>-operator), its password kept
   # in Secret partner-user-<partner>-operator in the Exchange namespace.
   partner_portal:
     enabled: true
@@ -65,7 +65,7 @@ test:
     value: "946053125409"
   parameters: {}            # e.g. {crop_year: 2019, season: SEASON_MEHER}
   # sign: the partner signs the consent; lookup: no consent sent, the Exchange CM finds
-  # the farmer's consent for this partner and use case (e.g. from the partner portal);
+  # the farmer's consent for this partner and use case (e.g. from the Partner Consent Portal);
   # id:<consent ID>: a consent the Exchange CM holds.
   consent: sign
   subject_id_types: [FAYDA_FAN, FARMER_ID]

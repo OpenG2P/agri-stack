@@ -88,7 +88,7 @@ async def test_pm_down_is_503(client, h):
 async def test_not_answered_through_the_public_gateway(client):
     # The public VirtualService sets x-forwarded-host (and answers 404 there itself).
     for path in (BASE, f"{BASE}/loan-profile@1"):
-        r = await client.get(path, params={"partner": "bank-a"}, headers={"x-forwarded-host": "agri-composite.example"})
+        r = await client.get(path, params={"partner": "bank-a"}, headers={"x-forwarded-host": "agri-composite-partner-api.example"})
         assert r.status_code == 404, r.text
 
 

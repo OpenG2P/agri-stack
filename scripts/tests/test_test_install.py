@@ -37,7 +37,7 @@ def _config(tmp_path, text):
 def test_reference_config_loads():
     c = t.Config(os.path.join(t.HERE, "test_install.yaml"))
     assert c.exchange.namespace == "agrix"
-    assert c.composite_url == "https://agri-composite.agrix.openg2p.org"
+    assert c.composite_url == "https://agri-composite-partner-api.agrix.openg2p.org"
     assert c.exchange.pm_staff == "https://partner-management-staff-api.agrix.openg2p.org"
     assert c.exchange.token_url == "https://keycloak.agrix.openg2p.org/realms/staff/protocol/openid-connect/token"
     assert sorted(c.registries) == ["crop-sown-registry", "farmer-registry", "livestock-registry"]

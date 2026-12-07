@@ -4,9 +4,10 @@ global:
   # value as the commons install (Base Domain). Rendered with tpl.
   baseDomain: '{{ .Values.global.namespace | default .Release.Namespace }}.openg2p.org'
 
-  # Public hostname partners call (outside the cluster), through the Istio
-  # "internal" gateway like the registries' partner APIs.
-  compositeHostname: 'agri-composite.{{ tpl .Values.global.baseDomain $ }}'
+  # Public hostname of the partner API (outside the cluster), through the Istio
+  # "internal" gateway like the registries' partner APIs. Partners call it and
+  # the departments' Partner Management read the Composite's keys there.
+  compositeHostname: 'agri-composite-partner-api.{{ tpl .Values.global.baseDomain $ }}'
 
   # The composite's own Partner Management ID: header.sender_id towards the
   # registries and in responses; partners send it as header.receiver_id.
@@ -19,8 +20,9 @@ global:
   auditManagerUrl: 'http://commons-services-auditmanager:80'
 
   # ── Console (used only when console.enabled) ──────────────────────────────
-  # Public hostname of the staff console (Istio internal gateway).
-  consoleHostname: 'agri-composite-console.{{ tpl .Values.global.baseDomain $ }}'
+  # Public hostname of the staff console (Istio internal gateway): the
+  # Composite's own name, as each screen is <name> and each API <name>-<api>-api.
+  consoleHostname: 'agri-composite.{{ tpl .Values.global.baseDomain $ }}'
   # Public IAM staff API (the browser logs in through it), as commons serves it.
   staffIamHostname: 'staff-iam.{{ tpl .Values.global.baseDomain $ }}'
   # Parent domain of the staff login cookies, shared with the IAM staff API.

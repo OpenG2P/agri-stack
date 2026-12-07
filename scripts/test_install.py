@@ -176,7 +176,7 @@ class Config:
         ex = raw.get("exchange") or {}
         self.exchange = Site("Exchange", ex)
         comp = ex.get("composite") or {}
-        self.composite_url = (comp.get("url") or f"https://agri-composite.{self.exchange.domain}").rstrip("/")
+        self.composite_url = (comp.get("url") or f"https://agri-composite-partner-api.{self.exchange.domain}").rstrip("/")
         self.composite_id = comp.get("partner_id") or "agri-composite"
         portal = ex.get("partner_portal") or {}
         self.portal = {
@@ -184,7 +184,7 @@ class Config:
             "keycloak_url": (portal.get("keycloak_url") or f"https://keycloak.{self.exchange.domain}").rstrip("/"),
             "realm": portal.get("realm") or "partner",
             "client": portal.get("client") or "consent-partner-portal",
-            "url": (portal.get("url") or f"https://consent-partner-portal.{self.exchange.domain}").rstrip("/"),
+            "url": (portal.get("url") or f"https://partner-consent-portal.{self.exchange.domain}").rstrip("/"),
             "admin_user": portal.get("admin_user") or "admin",
             "admin_password": Secret(portal.get("admin_password") or {"secret": "commons-keycloak",
                                                                        "key": "admin-password"},

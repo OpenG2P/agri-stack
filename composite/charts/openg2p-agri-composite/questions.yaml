@@ -8,7 +8,7 @@ questions:
   label: Base Domain
   group: General
 - variable: global.compositeHostname
-  description: Public hostname partners call (Istio internal gateway). Defaults to agri-composite.<Base Domain>.
+  description: Public hostname of the partner API, which partners call and where the departments' Partner Management read the Composite's keys (Istio internal gateway). Defaults to agri-composite-partner-api.<Base Domain>.
   type: string
   label: Composite Hostname
   group: General
@@ -114,7 +114,7 @@ questions:
   label: Enable Console
   group: Console
 - variable: global.consoleHostname
-  description: Public hostname of the console (Istio internal gateway). The namespace segment defaults to the install namespace.
+  description: Public hostname of the console (Istio internal gateway). Defaults to agri-composite.<Base Domain>.
   type: string
   label: Console Hostname
   group: Console

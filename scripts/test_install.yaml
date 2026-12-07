@@ -15,7 +15,7 @@ exchange:
   namespace: agrix
   domain: agrix.openg2p.org
   composite:
-    url: ""                 # default https://agri-composite.<domain>
+    url: ""                 # default https://agri-composite-partner-api.<domain>
     partner_id: agri-composite   # the Composite's partner ID (PM: PARTNER_AGRI_COMPOSITE)
   partner_management:
     staff_api_url: ""       # default https://partner-management-staff-api.<domain>
@@ -31,7 +31,7 @@ exchange:
   # in Secret partner-user-<partner>-operator in the Exchange namespace.
   partner_portal:
     enabled: true
-    url: ""                 # default https://consent-partner-portal.<domain>
+    url: ""                 # default https://partner-consent-portal.<domain>
     keycloak_url: ""        # default https://keycloak.<domain>
     realm: partner
     client: consent-partner-portal

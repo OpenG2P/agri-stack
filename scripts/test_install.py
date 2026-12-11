@@ -647,7 +647,9 @@ class Run:
                                 f"({[k.get('kid') for k in served]}), not the Composite's")
             else:
                 problems.append(f"{site.label} PM ({site.pm_partner}) does not serve {self.composite_ref}: it is "
-                                "onboarded at install from the Composite's JWKS URL; check the PM staff API log")
+                                "onboarded at install from the Composite's JWKS URL only when the department's "
+                                "Commons Services has Exchange Role `department` (the default is `none`); check "
+                                "that, then the PM staff API log")
         if problems:
             raise InstallTestError("\n".join(problems), EXIT_DECISION)
 

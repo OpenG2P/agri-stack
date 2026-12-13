@@ -6,9 +6,9 @@ FROM python:3.12-slim-bookworm
 # External OpenG2P framework ref. CI resolves it to a commit SHA (pins in
 # .github/workflows/build-publish.yml). Crypto, including the partner-mgmt key
 # store, is in openg2p_fastapi_common.crypto.
-ARG FASTAPI_COMMON_REF=develop
+ARG FASTAPI_COMMON_REF=1.4.0
 # iam-core (the console's staff login), develop line. CI resolves it to a commit SHA.
-ARG IAM_CORE_REF=develop
+ARG IAM_CORE_REF=1.5.0
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

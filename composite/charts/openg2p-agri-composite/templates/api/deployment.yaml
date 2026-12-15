@@ -19,6 +19,12 @@ spec:
       app.kubernetes.io/component: agri-composite-{{ .Values.nameOverride }}
   template:
     metadata:
+      {{- if not .Values.existingUseCasesConfigMap }}
+      annotations:
+        # Roll the pods when the use cases change, so an upgrade takes effect at once. Pods also
+        # reload changed files, but a mounted ConfigMap can take a minute or two to update.
+        checksum/use-cases: {{ include (print $.Template.BasePath "/api/configmap-use-cases.yaml") $ | sha256sum }}
+      {{- end }}
       labels: {{- include "common.labels.standard" (dict "customLabels" .Values.podLabels "context" $) | nindent 8 }}
         app.kubernetes.io/component: agri-composite-{{ .Values.nameOverride }}
     spec:

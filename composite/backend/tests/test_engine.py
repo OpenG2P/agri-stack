@@ -493,6 +493,41 @@ async def test_crop_sources_not_called_without_a_farmer_id(h):
     assert h.registries.calls_to(CSR_URL) == []
 
 
+def set_query_template(h, use_cases_dir, source_id, template):
+    path = use_cases_dir / "loan-profile.yaml"
+    raw = yaml.safe_load(path.read_text())
+    next(s for s in raw["sources"] if s["id"] == source_id)["dci"]["query_template"] = template
+    path.write_text(yaml.safe_dump(raw, sort_keys=False))
+    h.registry.load()
+    assert not h.registry.errors(), h.registry.errors()
+
+
+async def test_idtype_value_query_goes_out_as_written(h, use_cases_dir):
+    # GitHub OpenG2P/agri-stack#7: query.value is the identifier string, not an object.
+    set_query_template(h, use_cases_dir, "farmer", (
+        '{"query_type": "idtype-value",\n'
+        ' "query": {"type": "UIN", "value": {{ subject.value | tojson }} },\n'
+        ' "pagination": {"page_size": 1, "page_number": 1} }'))
+    h.registries.handlers[(FR_URL, None)] = lambda body: httpx.Response(200, json=dci_response(body, [FARMER_RECORD]))
+    status, body = await h.query(h.envelope())
+    assert status == 200, body
+    assert body["message"]["sources"]["farmer"] == {"status": "ok"}
+    [fr] = h.registries.calls_to(FR_URL)
+    crit = fr["message"]["search_request"][0]["search_criteria"]
+    assert crit["query_type"] == "idtype-value" and crit["query"] == {"type": "UIN", "value": FAN}
+
+
+@pytest.mark.parametrize("value", ['""', "null", '{"id_type": "FARMER_ID", "id_value": ""}'])
+async def test_idtype_value_query_without_a_value_is_not_sent(h, use_cases_dir, value):
+    set_query_template(h, use_cases_dir, "livestock",
+                       '{"query_type": "idtype-value", "query": {"type": "FARMER_ID", "value": %s} }' % value)
+    status, body = await h.query(h.envelope())
+    assert status == 200, body
+    livestock = body["message"]["sources"]["livestock"]
+    assert livestock["status"] == "error" and livestock["detail"].startswith("not called: the idtype-value query has no value")
+    assert h.registries.calls_to(LSR_URL) == []
+
+
 async def test_a_full_page_is_flagged(h, use_cases_dir):
     crop = h.registry.get("loan-profile").spec.sources[2]
     assert crop.id == "crop_seasons"

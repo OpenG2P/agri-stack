@@ -644,11 +644,18 @@ class CompositeEngine:
             rendered = render_query(compiled.templates[src.id], context)
         except TemplateRenderError as e:
             return SourceResult(dci.ERROR, detail=f"query template: {e}")
-        expression = ((rendered.get("query") or {}).get("value") or {}).get("expression") or {}
+        # Never send a query without its subject (a registry could read it as "anyone"), e.g. when
+        # the farmer record carries no FARMER_ID to query the crop registry by. query.value is an
+        # object for expression queries and the identifier itself for idtype-value queries.
+        value = rendered["query"].get("value")
+        if rendered.get("query_type") == "idtype-value":
+            identifier = value.get("id_value") if isinstance(value, dict) else value  # legacy {id_type, id_value}
+            if identifier in (None, ""):
+                return SourceResult(dci.ERROR, detail="not called: the idtype-value query has no value (the "
+                                                      "record it is read from does not carry it)")
+        expression = value.get("expression") if isinstance(value, dict) else None
         named = expression.get("query") if isinstance(expression, dict) else None
         if isinstance(named, dict) and "subject_id" in named and named["subject_id"] in (None, ""):
-            # e.g. the farmer record carries no FARMER_ID to query the crop registry by:
-            # never send a query without its subject (a registry could read it as "anyone").
             return SourceResult(dci.ERROR, detail="not called: the query has no subject_id (the record it is "
                                                   "read from does not carry it)")
         wait = self.breaker.before_call(src.controller)

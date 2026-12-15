@@ -178,9 +178,11 @@ composite:
 
   # ── Use cases: name → YAML (one use case per entry) ─────────────────────
   # Edit in Rancher's "Edit YAML" values view. Rendered into a ConfigMap
-  # mounted at useCasesMountPath; pods reload changed files every
-  # useCasesReloadSeconds without a restart. Set existingUseCasesConfigMap to
-  # mount your own ConfigMap instead (keys = <name>.yaml).
+  # mounted at useCasesMountPath. An upgrade that changes them rolls the API
+  # pods, so it takes effect at once. Set existingUseCasesConfigMap to mount
+  # your own ConfigMap instead (keys = <name>.yaml): pods reload its changed
+  # files every useCasesReloadSeconds without a restart, once Kubernetes has
+  # updated the mounted files (a minute or two after the ConfigMap changes).
   # Browser origins allowed to call the composite's APIs (comma-separated, templated):
   # None by default: no browser calls the Composite (the Consent Manager reads
   # consent templates in-cluster). Empty: none (no CORS headers).

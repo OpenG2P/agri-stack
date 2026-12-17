@@ -1,5 +1,5 @@
 # Agri Stack use-case composite API.
-# Build context: the composite/ folder of the agri-stack repo, e.g.
+# Build context: the composite/ folder of the open-agri-stack repo, e.g.
 #   docker build -f composite/docker/agri-composite-api/Dockerfile composite
 FROM python:3.12-slim-bookworm
 

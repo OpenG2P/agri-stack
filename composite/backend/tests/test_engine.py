@@ -503,7 +503,7 @@ def set_query_template(h, use_cases_dir, source_id, template):
 
 
 async def test_idtype_value_query_goes_out_as_written(h, use_cases_dir):
-    # GitHub OpenG2P/agri-stack#7: query.value is the identifier string, not an object.
+    # GitHub OpenG2P/open-agri-stack#7: query.value is the identifier string, not an object.
     set_query_template(h, use_cases_dir, "farmer", (
         '{"query_type": "idtype-value",\n'
         ' "query": {"type": "UIN", "value": {{ subject.value | tojson }} },\n'

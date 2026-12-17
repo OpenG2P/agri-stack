@@ -68,7 +68,7 @@ and activity, shared UI in `src/components`, auth and permissions in `src/contex
 
 ## Docker
 
-The image is built from the `composite/` folder of the agri-stack repo:
+The image is built from the `composite/` folder of the open-agri-stack repo:
 
 ```bash
 docker build -f composite/docker/agri-composite-ui/Dockerfile composite

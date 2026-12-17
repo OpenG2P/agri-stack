@@ -1,5 +1,5 @@
 # Agri Stack Composite console (read-only admin UI) — Next.js standalone image.
-# Build context: the composite/ folder of the agri-stack repo (same as the API image), e.g.
+# Build context: the composite/ folder of the open-agri-stack repo (same as the API image), e.g.
 #   docker build -f composite/docker/agri-composite-ui/Dockerfile composite
 # Sources are in composite/ui. Runtime settings (BACKEND_URL, IAM_URL, LOGIN_PROVIDER_ID,
 # APPLICATION_MNEMONIC, COOKIE_DOMAIN, DEFAULT_LOCALE) are read from the pod env at request

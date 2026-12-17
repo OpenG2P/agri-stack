@@ -47,7 +47,7 @@ test = ["pytest >=8", "pytest-asyncio >=0.23", "aiosqlite", "fakeredis[lua] >=2.
 [project.urls]
 Homepage = "https://openg2p.org"
 Documentation = "https://docs.openg2p.org/"
-Repository = "https://github.com/openg2p/agri-stack"
+Repository = "https://github.com/openg2p/open-agri-stack"
 
 [tool.hatch.version]
 path = "src/openg2p_agri_composite/__init__.py"
